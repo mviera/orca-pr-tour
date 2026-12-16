@@ -13,7 +13,10 @@ export type Focus = {
   set: (context: { workspaceId?: string; branch: string } | null) => void;
   /** The GitHub repository and branch of the focused workspace, or null when it has neither. */
   pr: () => Promise<{ repo: string; branch: string } | null>;
-  /** The GitHub repository of the focused workspace, whatever its branch; null when it has none. */
+  /**
+   * The GitHub repository of the focused workspace, whatever its branch: "" when that workspace
+   * is not a GitHub repository (Bitbucket, GitLab, no remote), null when no workspace is focused.
+   */
   repo: () => Promise<string | null>;
   /** The tracked PR whose head is `branch` of `repo`. */
   trackedFor: (repo: string, branch: string) => Tracked | undefined;
@@ -52,10 +55,10 @@ async function originOf(f: Focused, workspaceId: string): Promise<string | null>
 }
 
 async function focusedRepo(f: Focused): Promise<string | null> {
-  const workspaceId = f.context?.workspaceId;
-  if (!workspaceId) return null;
-  const origin = await originOf(f, workspaceId);
-  return origin ? canonicalRepo(origin) : null;
+  if (!f.context) return null;
+  const { workspaceId } = f.context;
+  const origin = workspaceId ? await originOf(f, workspaceId) : null;
+  return origin ? canonicalRepo(origin) : "";
 }
 
 async function focusedPr(f: Focused): Promise<{ repo: string; branch: string } | null> {

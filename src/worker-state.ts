@@ -47,7 +47,8 @@ export type WorkerState = {
   tampered: Tampered | null;
   /**
    * `owner/repo` (lowercase) of the workspace focused in Orca; the panel lists only its PRs.
-   * Null when no workspace of a GitHub repository is focused: then every repo in Orca is listed.
+   * "" when the focused workspace is not a GitHub repository: the panel lists none.
+   * Null when no workspace is focused: every repo in Orca is listed.
    */
   focusRepo: string | null;
 };

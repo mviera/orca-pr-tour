@@ -61,3 +61,11 @@ test("lists only the focused workspace's repository when one is focused", () => 
   assert.deepEqual(keys(shown.queue), ["a/two#2"]);
   assert.deepEqual(shown.repos.map((r) => r.repo), ["a/two"]);
 });
+
+test("lists no PRs while the focused workspace is not a GitHub repository", () => {
+  const state = stateWith([item("a/one#1", "a/one")]);
+  state.focusRepo = "";
+  const shown = queueStateOf(state);
+  assert.deepEqual(keys([...shown.queue, ...shown.notQueued]), []);
+  assert.deepEqual(shown.repos, []);
+});

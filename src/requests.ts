@@ -190,9 +190,21 @@ export function registerRequests(orca: OrcaWorkerApi, api: WorkerApi): void {
     const change = ++focusChanges;
     void api.focus
       .repo()
-      .catch(() => null)
+      .catch((e: unknown) => {
+        orca.log(`focus: could not read the focused workspace's repository: ${String(e)}`);
+        return "";
+      })
       .then((repo) => {
         if (change !== focusChanges) return;
+        // Logged once per change: the event also fires when terminals open, close or are renamed.
+        if (repo !== api.state.focusRepo)
+          orca.log(
+            repo === null
+              ? "focus: no workspace focused; listing every repository in Orca"
+              : repo === ""
+                ? `focus: ${context?.displayName ?? "workspace"} is not a GitHub repository; listing no PRs`
+                : `focus: listing PRs of ${repo}`,
+          );
         // The panel lists only the focused repository's PRs; publish also updates the status bar.
         api.state.focusRepo = repo;
         api.publish();
