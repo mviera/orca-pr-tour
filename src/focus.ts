@@ -13,6 +13,8 @@ export type Focus = {
   set: (context: { workspaceId?: string; branch: string } | null) => void;
   /** The GitHub repository and branch of the focused workspace, or null when it has neither. */
   pr: () => Promise<{ repo: string; branch: string } | null>;
+  /** The GitHub repository of the focused workspace, whatever its branch; null when it has none. */
+  repo: () => Promise<string | null>;
   /** The tracked PR whose head is `branch` of `repo`. */
   trackedFor: (repo: string, branch: string) => Tracked | undefined;
   /** Forgets which repository each workspace is, so it is asked again. */
@@ -47,6 +49,13 @@ async function originOf(f: Focused, workspaceId: string): Promise<string | null>
   // Only a found origin is remembered: a workspace that gains one is seen on the next ask.
   if (origin) f.origins.set(workspaceId, origin);
   return origin;
+}
+
+async function focusedRepo(f: Focused): Promise<string | null> {
+  const workspaceId = f.context?.workspaceId;
+  if (!workspaceId) return null;
+  const origin = await originOf(f, workspaceId);
+  return origin ? canonicalRepo(origin) : null;
 }
 
 async function focusedPr(f: Focused): Promise<{ repo: string; branch: string } | null> {
@@ -85,6 +94,7 @@ export function createFocus(deps: Deps): Focus {
   const f: Focused = { deps, context: null, origins: new Map(), shown: "", updates: 0 };
   return {
     pr: () => focusedPr(f),
+    repo: () => focusedRepo(f),
     trackedFor: (repo, branch) => trackedFor(deps.state, repo, branch),
     set: (context) => {
       f.context = context;

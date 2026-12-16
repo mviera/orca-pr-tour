@@ -183,9 +183,20 @@ export function registerRequests(orca: OrcaWorkerApi, api: WorkerApi): void {
   registerReview(orca, api);
   registerGuideData(orca, api);
   registerCommands(orca, api);
+  // Counts focus changes, so a slow repository lookup never overwrites a newer one.
+  let focusChanges = 0;
   orca.events.on("workspace.changed", ({ context }) => {
     api.focus.set(context ? { workspaceId: context.workspaceId, branch: context.branch } : null);
-    void api.focus.showStatusBar();
+    const change = ++focusChanges;
+    void api.focus
+      .repo()
+      .catch(() => null)
+      .then((repo) => {
+        if (change !== focusChanges) return;
+        // The panel lists only the focused repository's PRs; publish also updates the status bar.
+        api.state.focusRepo = repo;
+        api.publish();
+      });
   });
   orca.settings.onDidChange(() => void api.refresh());
 }

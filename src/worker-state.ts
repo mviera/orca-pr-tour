@@ -45,6 +45,11 @@ export type WorkerState = {
   openKey: string | null;
   /** The last run that changed its clone's git config or hooks (stored); cleared when its repo is turned on. */
   tampered: Tampered | null;
+  /**
+   * `owner/repo` (lowercase) of the workspace focused in Orca; the panel lists only its PRs.
+   * Null when no workspace of a GitHub repository is focused: then every repo in Orca is listed.
+   */
+  focusRepo: string | null;
 };
 
 export const createWorkerState = (settings: Settings, runsToday: number): WorkerState => ({
@@ -62,6 +67,7 @@ export const createWorkerState = (settings: Settings, runsToday: number): Worker
   agentMissing: null,
   openKey: null,
   tampered: null,
+  focusRepo: null,
 });
 
 /** Replaces fields of a tracked PR's queue item; a PR no longer tracked is left alone. */
@@ -167,10 +173,17 @@ function notice(state: WorkerState, items: readonly QueueItem[]): Notice | null 
 
 /** Everything the panel draws, from the state as it is now. */
 export function queueStateOf(state: WorkerState): QueueState {
-  const items = [...state.tracked.values()].map((t) => t.item);
+  const shown = (repo: string): boolean => state.focusRepo === null || repo === state.focusRepo;
+  // Only PRs with a local clone in Orca (also those restored from before a restart), and only
+  // those of the focused workspace's repository when one is focused.
+  const items = [...state.tracked.values()]
+    .map((t) => t.item)
+    .filter((i) => i.hasClone && shown(i.repo));
   return {
     ...buildQueue(items),
-    repos: [...state.repos.values()].sort((a, b) => a.repo.localeCompare(b.repo)),
+    repos: [...state.repos.values()]
+      .filter((r) => shown(r.repo))
+      .sort((a, b) => a.repo.localeCompare(b.repo)),
     checking: state.checking,
     checkedAt: state.checkedAt,
     notice: notice(state, items),
