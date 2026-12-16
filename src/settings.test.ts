@@ -17,6 +17,8 @@ test("settings of the wrong type fall back to their defaults", () => {
   assert.equal(s.teamMinLines, 200);
   assert.equal(s.autoRequested, true);
   assert.equal(s.includeAuthored, false);
+  assert.equal(s.clonedReposOnly, false);
+  assert.equal(s.focusedRepoOnly, false);
 });
 
 test("the agent label names the CLI and the model, if one is set", () => {

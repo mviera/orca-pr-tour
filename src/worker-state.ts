@@ -45,6 +45,12 @@ export type WorkerState = {
   openKey: string | null;
   /** The last run that changed its clone's git config or hooks (stored); cleared when its repo is turned on. */
   tampered: Tampered | null;
+  /**
+   * `owner/repo` (lowercase) of the workspace focused in Orca, which the panel lists alone when
+   * `focusedRepoOnly` is on: "" when that workspace is not a GitHub repository (the panel lists
+   * none), null when no workspace is focused (the panel lists every repository).
+   */
+  focusRepo: string | null;
 };
 
 export const createWorkerState = (settings: Settings, runsToday: number): WorkerState => ({
@@ -62,6 +68,7 @@ export const createWorkerState = (settings: Settings, runsToday: number): Worker
   agentMissing: null,
   openKey: null,
   tampered: null,
+  focusRepo: null,
 });
 
 /** Replaces fields of a tracked PR's queue item; a PR no longer tracked is left alone. */
@@ -167,10 +174,19 @@ function notice(state: WorkerState, items: readonly QueueItem[]): Notice | null 
 
 /** Everything the panel draws, from the state as it is now. */
 export function queueStateOf(state: WorkerState): QueueState {
-  const items = [...state.tracked.values()].map((t) => t.item);
+  const { clonedReposOnly, focusedRepoOnly } = state.settings;
+  const shown = (repo: string): boolean =>
+    !focusedRepoOnly || state.focusRepo === null || repo === state.focusRepo;
+  // With clonedReposOnly, only PRs with a local clone (also those restored from before a
+  // restart); with focusedRepoOnly, only those of the focused workspace's repository.
+  const items = [...state.tracked.values()]
+    .map((t) => t.item)
+    .filter((i) => (!clonedReposOnly || i.hasClone) && shown(i.repo));
   return {
     ...buildQueue(items),
-    repos: [...state.repos.values()].sort((a, b) => a.repo.localeCompare(b.repo)),
+    repos: [...state.repos.values()]
+      .filter((r) => shown(r.repo))
+      .sort((a, b) => a.repo.localeCompare(b.repo)),
     checking: state.checking,
     checkedAt: state.checkedAt,
     notice: notice(state, items),

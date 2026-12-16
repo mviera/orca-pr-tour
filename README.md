@@ -50,6 +50,9 @@ The panel checks GitHub every 2 minutes, or when you press refresh. It lists:
 Order: new commits since your review first, then high risk to low, then whoever has waited
 longest. **Not queued** and **Your PRs** stay folded underneath.
 
+To keep the list to what you work on, turn on `Only list repositories added to Orca` and
+`Only list the focused worktree's repository` in Settings (see [Customise](#customise)).
+
 The first time a repository shows up, the panel asks whether to keep guides up to date there.
 Until you say yes, each PR gets a **Generate** button instead.
 
@@ -101,6 +104,11 @@ In Settings → Plugins → PR Tour:
 - `Teams`: GitHub teams to watch, as `org/team`, comma separated.
 - Team filter: make guides only for team PRs that touch files your team owns (`CODEOWNERS`) and
   change at least 200 lines. Both are adjustable.
+- `Only list repositories added to Orca`: leaves out PRs of repositories with no local clone in
+  Orca, without asking GitHub about them. Off by default.
+- `Only list the focused worktree's repository`: the panel shows only the PRs of the focused
+  worktree's GitHub repository, and none for a worktree that is not on GitHub (Bitbucket, GitLab).
+  Guides are still kept up to date for every repository. Off by default.
 - `Daily limit`: automatic runs per day, 20 by default. **Generate** always works.
 - `Extra instructions`: added to the agent's prompt, such as "Call out any change to money
   movement".

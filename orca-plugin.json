@@ -180,6 +180,20 @@
         "default": true
       },
       {
+        "key": "clonedReposOnly",
+        "title": "Only list repositories added to Orca",
+        "description": "PRs of repositories with no local clone in Orca are left out, and GitHub is not asked about them.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "focusedRepoOnly",
+        "title": "Only list the focused worktree's repository",
+        "description": "The Reviews panel lists only the PRs of the focused worktree's GitHub repository, and none for a worktree that is not on GitHub. Guides are still kept up to date for every repository.",
+        "type": "boolean",
+        "default": false
+      },
+      {
         "key": "dailyLimit",
         "title": "Daily limit",
         "description": "Automatic runs per day across all repositories. Generate by hand always works.",

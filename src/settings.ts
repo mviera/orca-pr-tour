@@ -15,6 +15,10 @@ export type Settings = {
   teamMinLines: number;
   includeAuthored: boolean;
   skipDrafts: boolean;
+  /** Leave out PRs of repositories with no local clone in Orca, before asking GitHub about them. */
+  clonedReposOnly: boolean;
+  /** The panel lists only the focused worktree's repository (none for one not on GitHub). */
+  focusedRepoOnly: boolean;
   dailyLimit: number;
   extraInstructions: string;
 };
@@ -38,6 +42,8 @@ export function readSettings(s: Readonly<Record<string, unknown>>): Settings {
     teamMinLines: typeof s.teamMinLines === "number" ? s.teamMinLines : DEFAULT_TEAM_MIN_LINES,
     includeAuthored: s.includeAuthored === true,
     skipDrafts: s.skipDrafts !== false,
+    clonedReposOnly: s.clonedReposOnly === true,
+    focusedRepoOnly: s.focusedRepoOnly === true,
     dailyLimit: typeof s.dailyLimit === "number" ? s.dailyLimit : DEFAULT_DAILY_LIMIT,
     extraInstructions: typeof s.extraInstructions === "string" ? s.extraInstructions : "",
   };

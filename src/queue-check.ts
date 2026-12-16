@@ -116,7 +116,11 @@ async function check(deps: Deps, asked: Asked): Promise<void> {
   state.settings = await deps.readSettings();
   state.runsToday = await store.runsToday();
   const [cloneMap, found] = await Promise.all([deps.clones.refresh(), searchLanes(state.settings)]);
-  const fetched = await mapLimit([...found].slice(0, MAX_PRS), GH_AT_ONCE, async ([key, f]) => ({
+  // With clonedReposOnly, PRs of repositories not added to Orca are not asked about at all.
+  const inScope = state.settings.clonedReposOnly
+    ? [...found].filter(([, f]) => cloneMap.has(f.hit.repo))
+    : [...found];
+  const fetched = await mapLimit(inScope.slice(0, MAX_PRS), GH_AT_ONCE, async ([key, f]) => ({
     key,
     repo: f.hit.repo,
     details: await detailsOf(asked, key, f),
